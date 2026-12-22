@@ -1,6 +1,7 @@
 package tachiyomi.domain.entries.manga.interactor
 
 import tachiyomi.domain.entries.manga.model.Manga
+import tachiyomi.domain.entries.manga.model.MangaUpdate
 import tachiyomi.domain.entries.manga.repository.MangaRepository
 
 class NetworkToLocalManga(
@@ -15,9 +16,24 @@ class NetworkToLocalManga(
                 manga.copy(id = id!!)
             }
             !localManga.favorite -> {
-                // if the manga isn't a favorite, set its display title from source
-                // if it later becomes a favorite, updated title will go to db
-                localManga.copy(title = manga.title)
+                val newTitle = manga.title.takeIf { it.isNotBlank() && it != localManga.title }
+                val newThumbnailUrl = manga.thumbnailUrl?.takeIf { it.isNotBlank() && it != localManga.thumbnailUrl }
+                val newMemo = manga.memo.takeIf { it.isNotEmpty() && it != localManga.memo }
+                if (newTitle != null || newThumbnailUrl != null || newMemo != null) {
+                    mangaRepository.updateManga(
+                        MangaUpdate(
+                            id = localManga.id,
+                            title = newTitle,
+                            thumbnailUrl = newThumbnailUrl,
+                            memo = newMemo,
+                        ),
+                    )
+                }
+                localManga.copy(
+                    title = newTitle ?: localManga.title,
+                    thumbnailUrl = newThumbnailUrl ?: localManga.thumbnailUrl,
+                    memo = newMemo ?: localManga.memo,
+                )
             }
             else -> {
                 localManga

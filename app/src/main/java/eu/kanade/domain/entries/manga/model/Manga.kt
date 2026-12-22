@@ -45,6 +45,7 @@ fun Manga.toSManga(): SManga = SManga.create().also {
     it.status = status.toInt()
     it.thumbnail_url = thumbnailUrl
     it.initialized = initialized
+    it.memo = memo
 }
 
 fun Manga.copyFrom(other: SManga): Manga {
@@ -52,7 +53,7 @@ fun Manga.copyFrom(other: SManga): Manga {
     val artist = other.artist ?: artist
     val description = other.description ?: description
     val genres = if (other.genre != null) {
-        other.getGenres()
+        other.genres.ifEmpty { null }
     } else {
         genre
     }
@@ -66,6 +67,7 @@ fun Manga.copyFrom(other: SManga): Manga {
         status = other.status.toLong(),
         updateStrategy = other.update_strategy,
         initialized = other.initialized && initialized,
+        memo = other.memo,
     )
 }
 
@@ -76,11 +78,12 @@ fun SManga.toDomainManga(sourceId: Long): Manga {
         artist = artist,
         author = author,
         description = description,
-        genre = getGenres(),
+        genre = genres.ifEmpty { null },
         status = status.toLong(),
         thumbnailUrl = thumbnail_url,
         updateStrategy = update_strategy,
         initialized = initialized,
+        memo = memo,
         source = sourceId,
     )
 }

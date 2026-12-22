@@ -188,7 +188,7 @@ internal class MigrateMangaDialogScreenModel(
                 chapters = emptyList(),
                 fetchDetails = false,
                 fetchChapters = true,
-            ).chapters
+            ).chapters()
 
             migrateMangaInternal(
                 oldSource = prevSource,

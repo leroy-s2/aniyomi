@@ -22,8 +22,22 @@ interface MangaSource {
      */
     val name: String
 
+    @Deprecated("Use the language API instead", ReplaceWith("language"))
     val lang: String
         get() = ""
+
+    /**
+     * Primary language of the source as an IETF BCP 47 language tag.
+     *
+     * @since tachiyomix 1.7
+     */
+    @Suppress("DEPRECATION")
+    val language: String
+        get() = when (lang) {
+            "all" -> "mul"
+            "", "other" -> "und"
+            else -> lang
+        }
 
     /**
      * Get the updated details for a manga.

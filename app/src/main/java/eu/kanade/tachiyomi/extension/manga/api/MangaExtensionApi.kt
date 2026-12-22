@@ -175,7 +175,7 @@ internal class MangaExtensionApi {
             @ProtoNumber(5) val versionCode: Long,
             @ProtoNumber(6) val versionName: String,
             @ProtoNumber(7) val contentWarning: ContentWarning,
-            @ProtoNumber(9) val sources: List<Source>,
+            @ProtoNumber(8) val sources: List<Source>,
         )
 
         @Serializable

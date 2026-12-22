@@ -12,7 +12,7 @@ class CreateMangaExtensionRepo(
     private val repository: MangaExtensionRepoRepository,
     private val service: ExtensionRepoService,
 ) {
-    private val repoRegex = """^https://.*/index\.(?:min\.json|pb)$""".toRegex()
+    private val repoRegex = """^https://.*/index\.(?:min\.json|json|pb)$""".toRegex()
 
     suspend fun await(indexUrl: String): Result {
         val formattedIndexUrl = indexUrl.toHttpUrlOrNull()
@@ -22,6 +22,7 @@ class CreateMangaExtensionRepo(
 
         val baseUrl = formattedIndexUrl
             .removeSuffix("/index.min.json")
+            .removeSuffix("/index.json")
             .removeSuffix("/index.pb")
         return service.fetchRepoDetails(baseUrl)?.let { insert(it) } ?: Result.InvalidUrl
     }

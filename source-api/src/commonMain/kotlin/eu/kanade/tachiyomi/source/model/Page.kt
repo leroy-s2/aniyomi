@@ -18,6 +18,28 @@ open class Page(
     val number: Int
         get() = index + 1
 
+    /**
+     * Key of the music playing while this page is shown, turned into a request with
+     * HttpSource.musicRequest right before it's played or downloaded.
+     *
+     * @see SChapter.hasMusic
+     * @since tachiyomix 1.7
+     */
+    @Transient
+    var musicKey: String? = null
+
+    /**
+     * Compatibility constructor for extensions built against tachiyomix 1.7's
+     * index-less Page API.
+     */
+    constructor(
+        url: String,
+        imageUrl: String? = null,
+        musicKey: String? = null,
+    ) : this(index = 0, url = url, imageUrl = imageUrl) {
+        this.musicKey = musicKey
+    }
+
     @Transient
     private val _statusFlow = MutableStateFlow(State.QUEUE)
 

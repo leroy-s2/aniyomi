@@ -21,6 +21,7 @@ import androidx.work.workDataOf
 import eu.kanade.domain.entries.manga.interactor.UpdateManga
 import eu.kanade.domain.entries.manga.model.toSManga
 import eu.kanade.domain.items.chapter.interactor.SyncChaptersWithSource
+import eu.kanade.domain.items.chapter.model.toSChapter
 import eu.kanade.tachiyomi.data.cache.MangaCoverCache
 import eu.kanade.tachiyomi.data.download.manga.MangaDownloadManager
 import eu.kanade.tachiyomi.data.notification.Notifications
@@ -49,6 +50,7 @@ import tachiyomi.domain.entries.manga.interactor.GetLibraryManga
 import tachiyomi.domain.entries.manga.interactor.GetManga
 import tachiyomi.domain.entries.manga.interactor.MangaFetchInterval
 import tachiyomi.domain.entries.manga.model.Manga
+import tachiyomi.domain.items.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.items.chapter.model.Chapter
 import tachiyomi.domain.items.chapter.model.NoChaptersException
 import tachiyomi.domain.library.manga.LibraryManga
@@ -82,6 +84,7 @@ class MangaLibraryUpdateJob(private val context: Context, workerParams: WorkerPa
     private val coverCache: MangaCoverCache = Injekt.get()
     private val getLibraryManga: GetLibraryManga = Injekt.get()
     private val getManga: GetManga = Injekt.get()
+    private val getChaptersByMangaId: GetChaptersByMangaId = Injekt.get()
     private val updateManga: UpdateManga = Injekt.get()
     private val syncChaptersWithSource: SyncChaptersWithSource = Injekt.get()
     private val mangaFetchInterval: MangaFetchInterval = Injekt.get()
@@ -350,20 +353,23 @@ class MangaLibraryUpdateJob(private val context: Context, workerParams: WorkerPa
     private suspend fun updateManga(manga: Manga, fetchWindow: Pair<Long, Long>): List<Chapter> {
         val source = sourceManager.getOrStub(manga.source)
 
+        val existingChapters = getChaptersByMangaId.await(manga.id)
+            .sortedBy { it.sourceOrder }
+            .map { it.toSChapter() }
         val autoUpdateMetadata = libraryPreferences.autoUpdateMetadata().get()
         val mangaUpdate = source.getMangaUpdate(
             manga = manga.toSManga(),
-            chapters = emptyList(),
+            chapters = existingChapters,
             fetchDetails = autoUpdateMetadata,
             fetchChapters = true,
         )
 
         // Update manga metadata if needed
         if (autoUpdateMetadata) {
-            updateManga.awaitUpdateFromSource(manga, mangaUpdate.manga, manualFetch = false, coverCache)
+            updateManga.awaitUpdateFromSource(manga, mangaUpdate.manga(), manualFetch = false, coverCache)
         }
 
-        val chapters = mangaUpdate.chapters
+        val chapters = mangaUpdate.chapters()
 
         // Get manga from database to account for if it was removed during the update and
         // to get latest data so it doesn't get overwritten later on

@@ -70,7 +70,7 @@ class DeepLinkMangaScreenModel(
                 chapters = emptyList(),
                 fetchDetails = false,
                 fetchChapters = true,
-            ).chapters
+            ).chapters()
             val newChapters = syncChaptersWithSource.await(sourceChapters, manga, source, false)
             newChapters.find { it.url == sChapter.url }
         } else {

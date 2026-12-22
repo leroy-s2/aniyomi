@@ -23,6 +23,7 @@ import eu.kanade.domain.entries.manga.model.toSManga
 import eu.kanade.domain.items.chapter.interactor.GetAvailableScanlators
 import eu.kanade.domain.items.chapter.interactor.SetReadStatus
 import eu.kanade.domain.items.chapter.interactor.SyncChaptersWithSource
+import eu.kanade.domain.items.chapter.model.toSChapter
 import eu.kanade.domain.track.manga.interactor.AddMangaTracks
 import eu.kanade.domain.track.manga.interactor.RefreshMangaTracks
 import eu.kanade.domain.track.manga.interactor.TrackChapter
@@ -277,20 +278,23 @@ class MangaScreenModel(
         val state = successState ?: return
         try {
             withIOContext {
+                val existingChapters = state.chapters
+                    .sortedBy { it.chapter.sourceOrder }
+                    .map { it.chapter.toSChapter() }
                 val update = state.source.getMangaUpdate(
                     manga = state.manga.toSManga(),
-                    chapters = emptyList(),
+                    chapters = existingChapters,
                     fetchDetails = fetchDetails,
                     fetchChapters = fetchChapters,
                 )
 
                 if (fetchDetails) {
-                    updateManga.awaitUpdateFromSource(state.manga, update.manga, manualFetch)
+                    updateManga.awaitUpdateFromSource(state.manga, update.manga(), manualFetch)
                 }
 
                 if (fetchChapters) {
                     val newChapters = syncChaptersWithSource.await(
-                        update.chapters,
+                        update.chapters(),
                         state.manga,
                         state.source,
                         manualFetch,

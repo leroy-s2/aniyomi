@@ -125,7 +125,7 @@ class MangaMetadataUpdateJob(private val context: Context, workerParams: WorkerP
                                             chapters = emptyList(),
                                             fetchDetails = true,
                                             fetchChapters = false,
-                                        ).manga
+                                        ).manga()
                                         val updatedManga = manga.prepUpdateCover(coverCache, networkManga, true)
                                             .copyFrom(networkManga)
                                         try {
