@@ -80,9 +80,15 @@ class ExtensionRepoMetadataTest {
 
     @Test
     fun `requires name and signing key`() {
-        val missingName = decodeSelfDescribingExtensionStore("""{"signingKey":"key"}""".encodeToByteArray(), json, protoBuf)
+        val missingName =
+            decodeSelfDescribingExtensionStore("""{"signingKey":"key"}""".encodeToByteArray(), json, protoBuf)
         val missingKey = decodeSelfDescribingExtensionStore("""{"name":"Test"}""".encodeToByteArray(), json, protoBuf)
-        val blankKey = decodeSelfDescribingExtensionStore("""{"name":"Test","signingKey":" "}""".encodeToByteArray(), json, protoBuf)
+        val blankKey =
+            decodeSelfDescribingExtensionStore(
+                """{"name":"Test","signingKey":" "}""".encodeToByteArray(),
+                json,
+                protoBuf,
+            )
 
         missingName?.toExtensionRepo(baseUrl) shouldBe null
         missingKey?.toExtensionRepo(baseUrl) shouldBe null
